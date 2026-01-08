@@ -21,6 +21,9 @@ kotlin {
         browser()
         binaries.executable()
     }
+    compilerOptions {
+        freeCompilerArgs.add("-Xconsistent-data-class-copy-visibility")
+    }
 
     sourceSets {
         commonMain.dependencies {

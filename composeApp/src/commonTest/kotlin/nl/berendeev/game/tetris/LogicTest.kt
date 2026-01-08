@@ -1,0 +1,58 @@
+package nl.berendeev.game.tetris
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class LogicTest {
+
+    @Test
+    fun rotatePosnCw() {
+        assertEquals(
+            expected = Posn(2, 0),
+            actual = rotatePosnCw(Posn(0, 0), PosnF(1f, 1f))
+        )
+        assertEquals(
+            expected = Posn(1, 1),
+            actual = rotatePosnCw(Posn(1, 1), PosnF(1f, 1f))
+        )
+    }
+
+    @Test
+    fun orientTRight(){
+        assertEquals(
+            expected = setOf(
+                Posn(1, 0),
+                Posn(1, 1),
+                Posn(1, 2),
+                Posn(2, 1),
+            ),
+            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Right  )
+        )
+    }
+
+    @Test
+    fun orientTDown(){
+        assertEquals(
+            setOf(
+                Posn(0, 1),
+                Posn(1, 1),
+                Posn(2, 1),
+                Posn(1, 2)
+            ),
+            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Down  )
+        )
+    }
+
+    @Test
+    fun orientTLeft(){
+        assertEquals(
+            setOf(
+                Posn(0, 1),
+                Posn(1, 0),
+                Posn(1, 1),
+                Posn(1, 2)
+            ),
+            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Left  )
+        )
+    }
+}
