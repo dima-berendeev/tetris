@@ -1,5 +1,8 @@
 package nl.berendeev.game.tetris
 
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.toPersistentList
+
 
 /**
  * Clockwise orientation
@@ -51,16 +54,22 @@ data class Posn(val x: Int, val y: Int) {
 data class PosnF(val x: Float, val y: Float)
 
 
-data class Cap private constructor(val cells: List<List<BlockType>>) {
+data class Cap(private val cells: PersistentList<PersistentList<BlockType>>) {
+
     operator fun get(x: Int, y: Int) = cells[x][y]
 
-    fun set(x: Int, y: Int, value: BlockType) = Cap(
-        cells.mapIndexed { rowIndex, row ->
-            if (rowIndex == x) row.mapIndexed { colIndex, block ->
-                if (colIndex == y) value else block
-            } else row
-        }
-    )
+//    fun forEach((x:Int, y:Int)->Unit){
+//
+//    }
+
+    fun set(x: Int, y: Int, value: BlockType): Cap {
+        val oldColumn = cells[x]
+        val newColumn = oldColumn.set(y, value)
+        val newCells = cells.set(x, newColumn)
+        return Cap(
+            newCells
+        )
+    }
 
     companion object {
         val height = 10
@@ -70,8 +79,8 @@ data class Cap private constructor(val cells: List<List<BlockType>>) {
             List(width) {
                 List(height) {
                     BlockType.Empty
-                }
-            }
+                }.toPersistentList()
+            }.toPersistentList()
         )
     }
 }

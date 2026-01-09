@@ -40,19 +40,28 @@ fun getTetrominoAsCapBlocks(geometry: TetrominoGeometry, orientation: Orientatio
     return moveBocks(orientAllPosn(geometry.positions, geometry.pivot, orientation), to)
 }
 
+fun hitBorder(positions: Set<Posn>): Boolean {
+    return positions.any { it.y >= Cap.height || it.x < 0 || it.x >= Cap.width }
+}
+
+fun hitSettledBlocksIncap(positions: Set<Posn>, cap: Cap): Boolean {
+    return positions.any { cap[it.x, it.y] != BlockType.Empty }
+}
+
 fun handleTick(game: Game): Game {
     val tetrominoGeometry = game.tetrominoType.toGeometry()
     val newLeftTop = game.tetrominoLeftTop.withY(game.tetrominoLeftTop.y + 1)
-    val newTetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, game.orientation, game.tetrominoLeftTop)
-    val tetrominoStopped = newTetrominoAsCapBlocks.any { it.y>= Cap.height }
-    return if (tetrominoStopped){
+    val newTetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, game.orientation, newLeftTop)
+    val tetrominoStopped =
+        hitBorder(newTetrominoAsCapBlocks) || hitSettledBlocksIncap(newTetrominoAsCapBlocks, game.cap)
+    return if (tetrominoStopped) {
         game.copy(
             cap = putTetrominoIntoCap(game.cap, game.tetrominoAsCapBlocks, game.tetrominoType),
             orientation = Orientation.Up,
-            tetrominoLeftTop = Posn(5,0),
-            tetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, Orientation.Up, Posn(5,0))
+            tetrominoLeftTop = Posn(5, 0),
+            tetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, Orientation.Up, Posn(5, 0))
         )
-    }else{
+    } else {
         game.copy(
             tetrominoLeftTop = newLeftTop,
             tetrominoAsCapBlocks = newTetrominoAsCapBlocks
@@ -66,24 +75,25 @@ fun putTetrominoIntoCap(
     tetrominoType: TetrominoType
 ): Cap {
     var mutableCap = cap
-    tetrominoAsCapBlocks.forEach { posn->
-        mutableCap = mutableCap.set(posn.x,posn.y, tetrominoType.toBlockType())
+    tetrominoAsCapBlocks.forEach { posn ->
+        mutableCap = mutableCap.set(posn.x, posn.y, tetrominoType.toBlockType())
     }
     return mutableCap
 }
 
-
-
-fun moveTetrominoHorizontally(game: Game, dx:Int): Game {
+fun moveTetrominoHorizontally(game: Game, dx: Int): Game {
     val tetrominoGeometry = game.tetrominoType.toGeometry()
-    val newTetrominoLeftTop = game.tetrominoLeftTop.withX(game.tetrominoLeftTop.x+dx)
-    val newTetrominoBlocks = getTetrominoAsCapBlocks(tetrominoGeometry,game.orientation,newTetrominoLeftTop)
-    return game.copy(
-        tetrominoLeftTop = newTetrominoLeftTop,
-        tetrominoAsCapBlocks = newTetrominoBlocks
-    )
+    val newTetrominoLeftTop = game.tetrominoLeftTop.withX(game.tetrominoLeftTop.x + dx)
+    val newTetrominoBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, game.orientation, newTetrominoLeftTop)
+    return if (!hitBorder(newTetrominoBlocks) && !hitSettledBlocksIncap(newTetrominoBlocks, game.cap)) {
+        game.copy(
+            tetrominoLeftTop = newTetrominoLeftTop,
+            tetrominoAsCapBlocks = newTetrominoBlocks
+        )
+    } else {
+        game
+    }
 }
-
 
 fun rotateGameCw(game: Game): Game {
     val newOrientation = game.orientation.next()
