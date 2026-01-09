@@ -9,10 +9,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onKeyEvent
 import kotlinx.coroutines.delay
@@ -27,20 +23,12 @@ import kotlin.uuid.ExperimentalUuidApi
 fun App() {
     MaterialTheme {
         var game by remember {
-            val cap = Cap.Empty.set(0,0, BlockType.S)
-            val game = Game(
-                cap = cap,
-                orientation = Orientation.Up,
-                tetrominoLeftTop = Posn(5, 0),
-                tetrominoType = TetrominoType.T,
-                tetrominoAsCapBlocks = emptySet()
-            )
-            mutableStateOf(game)
+            mutableStateOf(createNewGame())
         }
         val focusRequester = remember { FocusRequester() }
         Canvas(
             modifier = Modifier
-                .aspectRatio(Cap.width / Cap.height.toFloat())
+                .aspectRatio(Cap.WIDTH / Cap.HEIGHT.toFloat())
                 .focusRequester(focusRequester)
                 .focusable()
                 .onKeyEvent { event: KeyEvent ->

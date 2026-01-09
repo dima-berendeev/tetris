@@ -38,7 +38,7 @@ fun orientationExample(orientation: Orientation) {
 }
 
 enum class BlockType {
-    T, S, Clearing, Empty
+    T, S, O, I, Clearing, Empty
 }
 
 data class Posn(val x: Int, val y: Int) {
@@ -58,26 +58,20 @@ data class Cap(private val cells: PersistentList<PersistentList<BlockType>>) {
 
     operator fun get(x: Int, y: Int) = cells[x][y]
 
-//    fun forEach((x:Int, y:Int)->Unit){
-//
-//    }
-
     fun set(x: Int, y: Int, value: BlockType): Cap {
         val oldColumn = cells[x]
         val newColumn = oldColumn.set(y, value)
         val newCells = cells.set(x, newColumn)
-        return Cap(
-            newCells
-        )
+        return Cap(newCells)
     }
 
     companion object {
-        val height = 10
-        val width = 10
+        const val HEIGHT = 10
+        const val WIDTH = 10
 
         val Empty = Cap(
-            List(width) {
-                List(height) {
+            List(WIDTH) {
+                List(HEIGHT) {
                     BlockType.Empty
                 }.toPersistentList()
             }.toPersistentList()
@@ -91,35 +85,11 @@ fun example(cap: Cap) {
 }
 
 enum class TetrominoType {
-    T
+    T,O,I
 }
 
-private val blockStyleByTetrominoType = mapOf(
-    TetrominoType.T to BlockType.T
-)
 
 data class TetrominoGeometry(val pivot: PosnF, val positions: Set<Posn>)
-
-
-fun TetrominoType.toBlockType(): BlockType {
-    return requireNotNull(blockStyleByTetrominoType[this])
-}
-
-val TetrominoT = TetrominoGeometry(
-    pivot = PosnF(1f, 1f),
-    setOf(
-        Posn(0, 1),
-        Posn(1, 1),
-        Posn(2, 1),
-        Posn(1, 0),
-    ),
-)
-
-fun TetrominoType.toGeometry(): TetrominoGeometry {
-    return when (this) {
-        TetrominoType.T -> TetrominoT
-    }
-}
 
 data class Game(
     val cap: Cap,

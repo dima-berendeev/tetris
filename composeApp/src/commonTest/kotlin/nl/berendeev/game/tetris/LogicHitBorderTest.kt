@@ -20,13 +20,13 @@ class LogicHitBorderTest {
 
     @Test
     fun testHitRight() {
-        val positions = setOf(Posn(Cap.width,0), Posn(1, 1))
+        val positions = setOf(Posn(Cap.WIDTH,0), Posn(1, 1))
         assertTrue(hitBorder(positions))
     }
 
     @Test
     fun testHitBottom() {
-        val positions = setOf(Posn(0,Cap.height), Posn(1, 1))
+        val positions = setOf(Posn(0,Cap.HEIGHT), Posn(1, 1))
         assertTrue(hitBorder(positions))
     }
 }

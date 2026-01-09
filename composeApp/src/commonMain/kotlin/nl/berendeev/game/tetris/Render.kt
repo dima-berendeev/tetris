@@ -5,10 +5,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 
-
 fun DrawScope.renderGame(game: Game) {
-    for(y in 0..<Cap.height){
-        for(x in 0..<Cap.width){
+    for(y in 0..<Cap.HEIGHT){
+        for(x in 0..<Cap.WIDTH){
             val posn = Posn(x,y)
             val blockType = if (posn in game.tetrominoAsCapBlocks){
                 game.tetrominoType.toBlockType()
@@ -24,6 +23,8 @@ fun BlockType.toBaseColor(): Color{
     return when(this){
         BlockType.T -> TetrisColors.T
         BlockType.S -> TetrisColors.S
+        BlockType.I -> TetrisColors.I
+        BlockType.O -> TetrisColors.O
         BlockType.Clearing -> TODO()
         BlockType.Empty -> TetrisColors.EmptyCell
     }

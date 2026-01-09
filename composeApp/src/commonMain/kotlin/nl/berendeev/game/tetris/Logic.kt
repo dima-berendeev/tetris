@@ -41,7 +41,7 @@ fun getTetrominoAsCapBlocks(geometry: TetrominoGeometry, orientation: Orientatio
 }
 
 fun hitBorder(positions: Set<Posn>): Boolean {
-    return positions.any { it.y >= Cap.height || it.x < 0 || it.x >= Cap.width }
+    return positions.any { it.y >= Cap.HEIGHT || it.x < 0 || it.x >= Cap.WIDTH }
 }
 
 fun hitSettledBlocksIncap(positions: Set<Posn>, cap: Cap): Boolean {
@@ -55,18 +55,28 @@ fun handleTick(game: Game): Game {
     val tetrominoStopped =
         hitBorder(newTetrominoAsCapBlocks) || hitSettledBlocksIncap(newTetrominoAsCapBlocks, game.cap)
     return if (tetrominoStopped) {
-        game.copy(
-            cap = putTetrominoIntoCap(game.cap, game.tetrominoAsCapBlocks, game.tetrominoType),
-            orientation = Orientation.Up,
-            tetrominoLeftTop = Posn(5, 0),
-            tetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, Orientation.Up, Posn(5, 0))
-        )
+        generateNewTetromino(settleTetromino(game))
     } else {
         game.copy(
             tetrominoLeftTop = newLeftTop,
             tetrominoAsCapBlocks = newTetrominoAsCapBlocks
         )
     }
+}
+
+fun generateNewTetromino(game:Game):Game{
+    val newTetrominoType = generateRandomTetrominoType()
+    val newTetrominoGeometry = newTetrominoType.toGeometry()
+    return game.copy(
+        orientation = Orientation.Up,
+        tetrominoLeftTop = Posn(5, 0),
+        tetrominoType = newTetrominoType,
+        tetrominoAsCapBlocks = getTetrominoAsCapBlocks(newTetrominoGeometry, Orientation.Up, Posn(5, 0))
+    )
+}
+
+fun settleTetromino(game:Game):Game{
+    return game.copy(cap = putTetrominoIntoCap(game.cap, game.tetrominoAsCapBlocks, game.tetrominoType))
 }
 
 fun putTetrominoIntoCap(
@@ -102,6 +112,21 @@ fun rotateGameCw(game: Game): Game {
     return game.copy(
         orientation = newOrientation,
         tetrominoAsCapBlocks = newTetrominoAsCapBlocks
+    )
+}
+
+fun generateRandomTetrominoType():TetrominoType{
+    return TetrominoType.entries.toList().random()
+}
+
+fun createNewGame():Game{
+    val tetrominoType = generateRandomTetrominoType()
+    return Game(
+        cap = Cap.Empty,
+        orientation = Orientation.Up,
+        tetrominoLeftTop = Posn(5, 0),
+        tetrominoType = tetrominoType,
+        tetrominoAsCapBlocks = emptySet()
     )
 }
 
