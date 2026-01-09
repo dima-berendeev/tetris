@@ -19,6 +19,7 @@ class LogicTest {
 
     @Test
     fun orientTRight() {
+        val tGeometry = TetrominoType.T.toGeometry()
         assertEquals(
             expected = setOf(
                 Posn(1, 0),
@@ -26,12 +27,13 @@ class LogicTest {
                 Posn(1, 2),
                 Posn(2, 1),
             ),
-            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Right)
+            actual = orientAllPosn(tGeometry.positions, tGeometry.pivot, Orientation.Right)
         )
     }
 
     @Test
     fun orientTDown() {
+        val tGeometry = TetrominoType.T.toGeometry()
         assertEquals(
             expected = setOf(
                 Posn(0, 1),
@@ -39,12 +41,13 @@ class LogicTest {
                 Posn(2, 1),
                 Posn(1, 2)
             ),
-            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Down)
+            actual = orientAllPosn(tGeometry.positions, tGeometry.pivot, Orientation.Down)
         )
     }
 
     @Test
     fun orientTLeft() {
+        val tGeometry = TetrominoType.T.toGeometry()
         assertEquals(
             expected = setOf(
                 Posn(0, 1),
@@ -52,7 +55,7 @@ class LogicTest {
                 Posn(1, 1),
                 Posn(1, 2)
             ),
-            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Left)
+            actual = orientAllPosn(tGeometry.positions, tGeometry.pivot, Orientation.Left)
         )
     }
 
