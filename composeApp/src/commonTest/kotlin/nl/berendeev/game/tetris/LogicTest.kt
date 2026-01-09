@@ -18,7 +18,7 @@ class LogicTest {
     }
 
     @Test
-    fun orientTRight(){
+    fun orientTRight() {
         assertEquals(
             expected = setOf(
                 Posn(1, 0),
@@ -26,33 +26,47 @@ class LogicTest {
                 Posn(1, 2),
                 Posn(2, 1),
             ),
-            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Right  )
+            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Right)
         )
     }
 
     @Test
-    fun orientTDown(){
+    fun orientTDown() {
         assertEquals(
-            setOf(
+            expected = setOf(
                 Posn(0, 1),
                 Posn(1, 1),
                 Posn(2, 1),
                 Posn(1, 2)
             ),
-            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Down  )
+            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Down)
         )
     }
 
     @Test
-    fun orientTLeft(){
+    fun orientTLeft() {
         assertEquals(
-            setOf(
+            expected = setOf(
                 Posn(0, 1),
                 Posn(1, 0),
                 Posn(1, 1),
                 Posn(1, 2)
             ),
-            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Left  )
+            actual = orientAllPosn(TetrominoT.positions, TetrominoT.pivot, Orientation.Left)
+        )
+    }
+
+    @Test
+    fun testRotateTetrominoInGame() {
+        val originalGame = Game(Cap.Empty, Orientation.Up, Posn(5, 5), TetrominoType.T, emptySet())
+        val actualGame = rotateGameCw(originalGame)
+        assertEquals(
+            expected = Orientation.Right,
+            actual = actualGame.orientation
+        )
+        assertEquals(
+            expected = setOf(Posn(6,5), Posn(6,6),Posn(6,7),Posn(7,6)),
+            actual = actualGame.tetrominoAsCapBlocks
         )
     }
 }

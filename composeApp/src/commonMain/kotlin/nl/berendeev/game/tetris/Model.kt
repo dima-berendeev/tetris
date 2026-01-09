@@ -63,8 +63,8 @@ data class Cap private constructor(val cells: List<List<BlockType>>) {
     )
 
     companion object {
-        val height = 25
-        val width = 20
+        val height = 10
+        val width = 10
 
         val Empty = Cap(
             List(width) {
@@ -89,14 +89,12 @@ private val blockStyleByTetrominoType = mapOf(
     TetrominoType.T to BlockType.T
 )
 
-
 data class TetrominoGeometry(val pivot: PosnF, val positions: Set<Posn>)
 
 
 fun TetrominoType.toBlockType(): BlockType {
     return requireNotNull(blockStyleByTetrominoType[this])
 }
-
 
 val TetrominoT = TetrominoGeometry(
     pivot = PosnF(1f, 1f),
