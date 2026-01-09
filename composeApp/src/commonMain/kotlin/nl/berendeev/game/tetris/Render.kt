@@ -23,6 +23,9 @@ fun BlockType.toBaseColor(): Color{
     return when(this){
         BlockType.T -> TetrisColors.T
         BlockType.S -> TetrisColors.S
+        BlockType.Z -> TetrisColors.Z
+        BlockType.J -> TetrisColors.J
+        BlockType.L -> TetrisColors.L
         BlockType.I -> TetrisColors.I
         BlockType.O -> TetrisColors.O
         BlockType.Clearing -> TODO()

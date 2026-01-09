@@ -38,7 +38,7 @@ fun orientationExample(orientation: Orientation) {
 }
 
 enum class BlockType {
-    T, S, O, I, Clearing, Empty
+    T, S, Z, J, L, O, I, Clearing, Empty
 }
 
 data class Posn(val x: Int, val y: Int) {
@@ -85,8 +85,20 @@ fun example(cap: Cap) {
 }
 
 enum class TetrominoType {
-    T,O,I
+    T, O, I, Z, S, J, L
 }
+
+
+fun TetrominoType.toBlockType(): BlockType =
+    when (this) {
+        TetrominoType.T -> BlockType.T
+        TetrominoType.Z -> BlockType.Z
+        TetrominoType.S -> BlockType.S
+        TetrominoType.J -> BlockType.J
+        TetrominoType.L -> BlockType.L
+        TetrominoType.O -> BlockType.O
+        TetrominoType.I -> BlockType.I
+    }
 
 
 data class TetrominoGeometry(val pivot: PosnF, val positions: Set<Posn>)
