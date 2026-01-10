@@ -38,7 +38,7 @@ fun orientationExample(orientation: Orientation) {
 }
 
 enum class BlockType {
-    T, S, Z, J, L, O, I, Clearing, Empty
+    T, S, Z, J, L, O, I, Empty
 }
 
 data class Posn(val x: Int, val y: Int) {
@@ -54,26 +54,27 @@ data class Posn(val x: Int, val y: Int) {
 data class PosnF(val x: Float, val y: Float)
 
 
-data class Cap(private val cells: PersistentList<PersistentList<BlockType>>) {
+data class Cap(val lines: PersistentList<PersistentList<BlockType>>) {
 
-    operator fun get(x: Int, y: Int) = cells[x][y]
+    operator fun get(x: Int, y: Int) = lines[y][x]
 
     fun set(x: Int, y: Int, value: BlockType): Cap {
-        val oldColumn = cells[x]
-        val newColumn = oldColumn.set(y, value)
-        val newCells = cells.set(x, newColumn)
-        return Cap(newCells)
+        val oldLine = lines[y]
+        val newLine = oldLine.set(x,value)
+        val newLines = lines.set(y,newLine)
+        return Cap(newLines)
     }
 
     companion object {
         const val HEIGHT = 15
         const val WIDTH = 10
+        val EmptyLine = List(WIDTH) {
+            BlockType.Empty
+        }.toPersistentList()
 
         val Empty = Cap(
-            List(WIDTH) {
-                List(HEIGHT) {
-                    BlockType.Empty
-                }.toPersistentList()
+            List(HEIGHT) {
+                EmptyLine
             }.toPersistentList()
         )
     }

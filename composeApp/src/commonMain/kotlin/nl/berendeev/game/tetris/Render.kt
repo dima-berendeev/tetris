@@ -59,7 +59,6 @@ fun BlockType.toStyle(): TetrominoStyle? =
         BlockType.L -> TetrisTheme.L
         BlockType.I -> TetrisTheme.I
         BlockType.O -> TetrisTheme.O
-        BlockType.Clearing -> null
         BlockType.Empty -> null
     }
 

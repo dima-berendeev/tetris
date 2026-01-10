@@ -1,5 +1,7 @@
 package nl.berendeev.game.tetris
 
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.toPersistentList
 import kotlin.math.roundToInt
 
 fun rotatePosnCw(position: Posn, pivot: PosnF): Posn {
@@ -49,15 +51,43 @@ fun hitSettledBlocksIncap(positions: Set<Posn>, cap: Cap): Boolean {
 }
 
 fun handleTick(game: Game): Game {
-    val tetrominoGeometry = game.tetrominoType.toGeometry()
-    val newLeftTop = game.tetrominoLeftTop.withY(game.tetrominoLeftTop.y + 1)
-    val newTetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, game.orientation, newLeftTop)
+    return game.moveTetrominoDown()
+        .clearCompletedLines()
+}
+
+fun Game.clearCompletedLines():Game{
+    val newCap = cap.deleteCompletedLines()
+        .restoreHeight()
+    return copy(cap = newCap)
+}
+
+fun Cap.restoreHeight():Cap {
+    val needLines = Cap.HEIGHT-lines.size
+    val newLines: PersistentList<PersistentList<BlockType>> = (1..needLines).map { Cap.EmptyLine }
+        .toPersistentList()
+    val fullLines = lines.addAll(0,newLines)
+    return Cap(fullLines)
+}
+
+fun Cap.deleteCompletedLines():Cap {
+    val newLines = lines.filter { !it.isCompletedLine() }.toPersistentList()
+    return Cap(newLines)
+}
+
+fun PersistentList<BlockType>.isCompletedLine():Boolean{
+    return all{it!= BlockType.Empty}
+}
+
+fun Game.moveTetrominoDown():Game{
+    val tetrominoGeometry = tetrominoType.toGeometry()
+    val newLeftTop = tetrominoLeftTop.withY(tetrominoLeftTop.y + 1)
+    val newTetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, orientation, newLeftTop)
     val tetrominoStopped =
-        hitBorder(newTetrominoAsCapBlocks) || hitSettledBlocksIncap(newTetrominoAsCapBlocks, game.cap)
+        hitBorder(newTetrominoAsCapBlocks) || hitSettledBlocksIncap(newTetrominoAsCapBlocks, cap)
     return if (tetrominoStopped) {
-        generateNewTetromino(settleTetromino(game))
+        generateNewTetromino(settleTetromino(this))
     } else {
-        game.copy(
+        copy(
             tetrominoLeftTop = newLeftTop,
             tetrominoAsCapBlocks = newTetrominoAsCapBlocks
         )
@@ -133,4 +163,3 @@ fun createNewGame():Game{
         tetrominoAsCapBlocks = emptySet()
     ).updateTetrominoAsCapBlocks()
 }
-

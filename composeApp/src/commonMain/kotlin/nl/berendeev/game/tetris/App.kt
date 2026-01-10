@@ -44,7 +44,7 @@ fun App() {
                 ensureActive()
                 delay(500.milliseconds)
                 game = handleTick(game).also {
-                    println(it)
+                    println("After tick $it")
                 }
             }
         }
