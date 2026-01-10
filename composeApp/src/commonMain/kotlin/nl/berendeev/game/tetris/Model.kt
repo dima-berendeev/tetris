@@ -66,7 +66,7 @@ data class Cap(private val cells: PersistentList<PersistentList<BlockType>>) {
     }
 
     companion object {
-        const val HEIGHT = 10
+        const val HEIGHT = 15
         const val WIDTH = 10
 
         val Empty = Cap(

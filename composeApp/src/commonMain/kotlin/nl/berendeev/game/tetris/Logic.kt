@@ -64,6 +64,10 @@ fun handleTick(game: Game): Game {
     }
 }
 
+fun Game.updateTetrominoAsCapBlocks(): Game {
+    return this.copy(tetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoType.toGeometry(), orientation, tetrominoLeftTop))
+}
+
 fun generateNewTetromino(game:Game):Game{
     val newTetrominoType = generateRandomTetrominoType()
     val newTetrominoGeometry = newTetrominoType.toGeometry()
@@ -127,6 +131,6 @@ fun createNewGame():Game{
         tetrominoLeftTop = Posn(5, 0),
         tetrominoType = tetrominoType,
         tetrominoAsCapBlocks = emptySet()
-    )
+    ).updateTetrominoAsCapBlocks()
 }
 
