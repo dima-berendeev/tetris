@@ -2,7 +2,7 @@ package nl.berendeev.game.tetris
 
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
-
+import kotlin.time.Duration
 
 /**
  * Clockwise orientation
@@ -109,5 +109,6 @@ data class Game(
     val orientation: Orientation,
     val tetrominoLeftTop: Posn,
     val tetrominoType: TetrominoType,
-    val tetrominoAsCapBlocks: Set<Posn>
+    val tetrominoAsCapBlocks: Set<Posn>,
+    val fallInterval: Duration,
 )

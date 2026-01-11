@@ -7,13 +7,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val gapK = 0.1f
 
@@ -136,7 +136,8 @@ fun RenderPreview() {
             orientation = Orientation.Up,
             tetrominoLeftTop = Posn(5, 0),
             tetrominoType = TetrominoType.T,
-            tetrominoAsCapBlocks = emptySet()
+            tetrominoAsCapBlocks = emptySet(),
+            fallInterval = 500.milliseconds
         ).updateTetrominoAsCapBlocks()
     }
 

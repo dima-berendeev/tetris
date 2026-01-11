@@ -3,6 +3,7 @@ package nl.berendeev.game.tetris
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 fun rotatePosnCw(position: Posn, pivot: PosnF): Posn {
     val dx = position.x - pivot.x
@@ -160,6 +161,7 @@ fun createNewGame():Game{
         orientation = Orientation.Up,
         tetrominoLeftTop = Posn(5, 0),
         tetrominoType = tetrominoType,
-        tetrominoAsCapBlocks = emptySet()
+        tetrominoAsCapBlocks = emptySet(),
+        fallInterval = 500.milliseconds
     ).updateTetrominoAsCapBlocks()
 }

@@ -8,14 +8,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.*
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -24,37 +27,65 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 fun App() {
     MaterialTheme {
-        var game by remember {
-            mutableStateOf(createNewGame())
+        val store = remember {
+            StateHolder(createNewGame())
         }
+        val game by store.state.collectAsStateWithLifecycle()
+        val fallInterval = game.fallInterval
+        LaunchedEffect(fallInterval) {
+            while (true) {
+                ensureActive()
+                delay(fallInterval)
+                store.dispatch(Action.OnTick)
+            }
+        }
+
         val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) {
+            focusRequester.requestFocus()
+        }
         Box(
             modifier = Modifier.wrapContentSize()
                 .focusRequester(focusRequester)
                 .focusable()
                 .onKeyEvent { event: KeyEvent ->
-                    game = handleKeyEvent(game, event)
+                    keyEventToAction(event)?.let {
+                        store.dispatch(it)
+                    }
                     true
                 }) {
             Cap(game)
         }
 
-        LaunchedEffect(Unit) {
-            focusRequester.requestFocus()
-            while (true) {
-                ensureActive()
-                delay(500.milliseconds)
-                game = handleTick(game).also {
-                    println("After tick $it")
-                }
+
+    }
+}
+
+fun keyEventToAction(keyEvent: KeyEvent): Action? {
+    return when (keyEvent.type) {
+        KeyEventType.KeyDown -> {
+            when (keyEvent.key) {
+                Key.DirectionLeft -> Action.LeftPressed
+                Key.DirectionRight -> Action.RightPressed
+                Key.DirectionUp -> Action.UpPressed
+                Key.DirectionDown -> Action.DownPressed
+                else -> null
             }
         }
+
+        KeyEventType.KeyUp -> {
+            when (keyEvent.key) {
+                Key.DirectionDown -> Action.DownReleased
+                else -> null
+            }
+        }
+
+        else -> null
     }
 }
 
 @Composable
 private fun Cap(game: Game) {
-
     Spacer(
         modifier = Modifier
             .border(2.dp, color = TetrisTheme.CapBorderColor)
@@ -68,7 +99,6 @@ private fun Cap(game: Game) {
             }
     )
 }
-
 
 @Preview
 @Composable
@@ -84,7 +114,8 @@ fun CapPreview() {
             orientation = Orientation.Up,
             tetrominoLeftTop = Posn(5, 2),
             tetrominoType = TetrominoType.Z,
-            tetrominoAsCapBlocks = emptySet()
+            tetrominoAsCapBlocks = emptySet(),
+            fallInterval = 500.milliseconds
         ).updateTetrominoAsCapBlocks()
     }
 
