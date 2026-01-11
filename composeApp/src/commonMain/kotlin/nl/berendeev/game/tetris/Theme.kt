@@ -17,6 +17,9 @@ object TetrisTheme {
     val J = TetrominoStyle(Color(0xFF1976D2), Color(0xFF0D47A1))
     val L = TetrominoStyle(Color(0xFFF57C00), Color(0xFFBF360C))
 
-    val EmptyCellColor =  Color(0xFFB0BEC5)
-    val CapBorderColor = Color(0xFF263238)
+    val EmptyCellColor =  Color(0xFF263238)
+    val CapBorderColor = Color(0xFFB0BEC5)
+
+    val segmentOnColor = Color(0xFF4DD0E1)
+    val segmentOffColor = Color(0xFF2E3A40)
 }

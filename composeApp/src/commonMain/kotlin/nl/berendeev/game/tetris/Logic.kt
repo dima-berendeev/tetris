@@ -56,30 +56,31 @@ fun handleTick(game: Game): Game {
         .clearCompletedLines()
 }
 
-fun Game.clearCompletedLines():Game{
-    val newCap = cap.deleteCompletedLines()
-        .restoreHeight()
-    return copy(cap = newCap)
+fun Game.clearCompletedLines(): Game {
+    val capWithoutCompletedLines = cap.deleteCompletedLines()
+    val completedCount = Cap.HEIGHT - capWithoutCompletedLines.lines.size
+    val newScore = score + completedCount
+    return copy(cap = capWithoutCompletedLines.restoreHeight(), score = newScore)
 }
 
-fun Cap.restoreHeight():Cap {
-    val needLines = Cap.HEIGHT-lines.size
+fun Cap.restoreHeight(): Cap {
+    val needLines = Cap.HEIGHT - lines.size
     val newLines: PersistentList<PersistentList<BlockType>> = (1..needLines).map { Cap.EmptyLine }
         .toPersistentList()
-    val fullLines = lines.addAll(0,newLines)
+    val fullLines = lines.addAll(0, newLines)
     return Cap(fullLines)
 }
 
-fun Cap.deleteCompletedLines():Cap {
+fun Cap.deleteCompletedLines(): Cap {
     val newLines = lines.filter { !it.isCompletedLine() }.toPersistentList()
     return Cap(newLines)
 }
 
-fun PersistentList<BlockType>.isCompletedLine():Boolean{
-    return all{it!= BlockType.Empty}
+fun PersistentList<BlockType>.isCompletedLine(): Boolean {
+    return all { it != BlockType.Empty }
 }
 
-fun Game.moveTetrominoDown():Game{
+fun Game.moveTetrominoDown(): Game {
     val tetrominoGeometry = tetrominoType.toGeometry()
     val newLeftTop = tetrominoLeftTop.withY(tetrominoLeftTop.y + 1)
     val newTetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoGeometry, orientation, newLeftTop)
@@ -96,10 +97,16 @@ fun Game.moveTetrominoDown():Game{
 }
 
 fun Game.updateTetrominoAsCapBlocks(): Game {
-    return this.copy(tetrominoAsCapBlocks = getTetrominoAsCapBlocks(tetrominoType.toGeometry(), orientation, tetrominoLeftTop))
+    return this.copy(
+        tetrominoAsCapBlocks = getTetrominoAsCapBlocks(
+            tetrominoType.toGeometry(),
+            orientation,
+            tetrominoLeftTop
+        )
+    )
 }
 
-fun generateNewTetromino(game:Game):Game{
+fun generateNewTetromino(game: Game): Game {
     val newTetrominoType = generateRandomTetrominoType()
     val newTetrominoGeometry = newTetrominoType.toGeometry()
     return game.copy(
@@ -110,7 +117,7 @@ fun generateNewTetromino(game:Game):Game{
     )
 }
 
-fun settleTetromino(game:Game):Game{
+fun settleTetromino(game: Game): Game {
     return game.copy(cap = putTetrominoIntoCap(game.cap, game.tetrominoAsCapBlocks, game.tetrominoType))
 }
 
@@ -150,18 +157,18 @@ fun rotateGameCw(game: Game): Game {
     )
 }
 
-fun generateRandomTetrominoType():TetrominoType{
+fun generateRandomTetrominoType(): TetrominoType {
     return TetrominoType.entries.toList().random()
 }
 
-fun createNewGame():Game{
-    val tetrominoType = generateRandomTetrominoType()
+fun createNewGame(tetrominoType: TetrominoType = generateRandomTetrominoType()): Game {
     return Game(
         cap = Cap.Empty,
         orientation = Orientation.Up,
         tetrominoLeftTop = Posn(5, 0),
         tetrominoType = tetrominoType,
         tetrominoAsCapBlocks = emptySet(),
-        fallInterval = 500.milliseconds
+        fallInterval = 500.milliseconds,
+        score = 0
     ).updateTetrominoAsCapBlocks()
 }

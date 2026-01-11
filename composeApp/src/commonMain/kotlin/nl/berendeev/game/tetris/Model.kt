@@ -32,11 +32,6 @@ enum class Orientation {
     }
 }
 
-
-fun orientationExample(orientation: Orientation) {
-    orientation.next()
-}
-
 enum class BlockType {
     T, S, Z, J, L, O, I, Empty
 }
@@ -80,15 +75,9 @@ data class Cap(val lines: PersistentList<PersistentList<BlockType>>) {
     }
 }
 
-fun example(cap: Cap) {
-    val a: BlockType = cap[1, 0]
-    val b = cap.set(1, 2, BlockType.T)
-}
-
 enum class TetrominoType {
     T, O, I, Z, S, J, L
 }
-
 
 fun TetrominoType.toBlockType(): BlockType =
     when (this) {
@@ -101,7 +90,6 @@ fun TetrominoType.toBlockType(): BlockType =
         TetrominoType.I -> BlockType.I
     }
 
-
 data class TetrominoGeometry(val pivot: PosnF, val positions: Set<Posn>)
 
 data class Game(
@@ -111,4 +99,5 @@ data class Game(
     val tetrominoType: TetrominoType,
     val tetrominoAsCapBlocks: Set<Posn>,
     val fallInterval: Duration,
+    val score:Int,
 )

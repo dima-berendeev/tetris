@@ -1,6 +1,5 @@
 package nl.berendeev.game.tetris
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
@@ -13,9 +12,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import kotlin.time.Duration.Companion.milliseconds
 
-private const val gapK = 0.1f
+private const val gapK = 0.07f
 
 fun calculateBlockSize(capSize: Size): Size {
     val blockWidth = capSize.width / (gapK * Cap.WIDTH + gapK + Cap.WIDTH)
@@ -27,8 +25,8 @@ fun blockGeometry(capSize:Size): BlockGeometry {
     val blockGeometry = BlockGeometry(
         size = blockSize,
         gap = blockSize.width * gapK,
-        borderRadius = blockSize.width * 0.1f,
-        border = blockSize.width * 0.1f
+        borderRadius = blockSize.width * 0.07f,
+        border = blockSize.width * 0.07f
     )
     return blockGeometry
 }
@@ -107,21 +105,6 @@ fun DrawScope.drawBlock(
     )
 }
 
-
-@Preview(widthDp = 100)
-@Composable
-fun BlockPreview() {
-    MaterialTheme {
-        Canvas(
-            modifier = Modifier
-                .aspectRatio(Cap.WIDTH / Cap.HEIGHT.toFloat())
-        ) {
-            drawBlock(Offset.Zero, blockGeometry(Size(100f, 100f)), TetrisTheme.T)
-        }
-    }
-}
-
-
 @Preview
 @Composable
 fun RenderPreview() {
@@ -131,14 +114,7 @@ fun RenderPreview() {
             .set(3, Cap.HEIGHT-1, BlockType.T)
             .set(1, Cap.HEIGHT-2, BlockType.I)
             .set(1, Cap.HEIGHT-1, BlockType.J)
-        Game(
-            cap = cap,
-            orientation = Orientation.Up,
-            tetrominoLeftTop = Posn(5, 0),
-            tetrominoType = TetrominoType.T,
-            tetrominoAsCapBlocks = emptySet(),
-            fallInterval = 500.milliseconds
-        ).updateTetrominoAsCapBlocks()
+        createNewGame(tetrominoType = TetrominoType.T).copy(cap = cap)
     }
 
     MaterialTheme {

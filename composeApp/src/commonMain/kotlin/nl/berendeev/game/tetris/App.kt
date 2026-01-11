@@ -3,15 +3,13 @@ package nl.berendeev.game.tetris
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
@@ -22,7 +20,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun App() {
@@ -44,8 +41,9 @@ fun App() {
         LaunchedEffect(Unit) {
             focusRequester.requestFocus()
         }
-        Box(
-            modifier = Modifier.wrapContentSize()
+        Screen(
+            game = game,
+            modifier = Modifier
                 .focusRequester(focusRequester)
                 .focusable()
                 .onKeyEvent { event: KeyEvent ->
@@ -53,13 +51,62 @@ fun App() {
                         store.dispatch(it)
                     }
                     true
-                }) {
-            Cap(game)
-        }
-
-
+                })
     }
 }
+
+@Composable
+fun Screen(game: Game, modifier: Modifier = Modifier) {
+    Row(modifier = modifier) {
+        Cap(
+            game,
+            modifier = Modifier.fillMaxHeight()
+        )
+
+        Box(
+            modifier = Modifier.fillMaxSize()
+                .background(TetrisTheme.EmptyCellColor)
+        ) {
+            Row(modifier = Modifier
+//                .align(Alignment.TopCenter)
+                .padding(50.dp)){
+                val stringScore = game.score.toString()
+                val digit2 = stringScore.getOrNull(2)?:'0'
+
+                SevenSegmentDigit(
+                    digit = digit2,
+                )
+                val digit1 = stringScore.getOrNull(1)?:'0'
+                SevenSegmentDigit(
+                    digit = digit1,
+                )
+                val digit0 = stringScore[0]
+                SevenSegmentDigit(
+                    digit = digit0,
+                )
+            }
+
+        }
+    }
+}
+
+
+@Composable
+private fun Cap(game: Game, modifier: Modifier = Modifier) {
+    Spacer(
+        modifier = modifier
+            .border(2.dp, color = TetrisTheme.CapBorderColor)
+            .background(color = TetrisTheme.EmptyCellColor)
+            .aspectRatio(Cap.WIDTH / Cap.HEIGHT.toFloat())
+            .drawWithCache {
+                val blockGeometry = blockGeometry(size)
+                onDrawBehind {
+                    renderGame(game, blockGeometry)
+                }
+            }
+    )
+}
+
 
 fun keyEventToAction(keyEvent: KeyEvent): Action? {
     return when (keyEvent.type) {
@@ -84,40 +131,17 @@ fun keyEventToAction(keyEvent: KeyEvent): Action? {
     }
 }
 
+@Preview(widthDp = 600, heightDp = 400)
 @Composable
-private fun Cap(game: Game) {
-    Spacer(
-        modifier = Modifier
-            .border(2.dp, color = TetrisTheme.CapBorderColor)
-            .background(color = TetrisTheme.EmptyCellColor)
-            .aspectRatio(Cap.WIDTH / Cap.HEIGHT.toFloat())
-            .drawWithCache {
-                val blockGeometry = blockGeometry(size)
-                onDrawBehind {
-                    renderGame(game, blockGeometry)
-                }
-            }
-    )
-}
-
-@Preview
-@Composable
-fun CapPreview() {
+fun ScreenPreview() {
     val game = remember {
         val cap = Cap.Empty
             .set(0, Cap.HEIGHT - 1, BlockType.S)
             .set(3, Cap.HEIGHT - 1, BlockType.T)
             .set(1, Cap.HEIGHT - 2, BlockType.I)
             .set(1, Cap.HEIGHT - 1, BlockType.J)
-        Game(
-            cap = cap,
-            orientation = Orientation.Up,
-            tetrominoLeftTop = Posn(5, 2),
-            tetrominoType = TetrominoType.Z,
-            tetrominoAsCapBlocks = emptySet(),
-            fallInterval = 500.milliseconds
-        ).updateTetrominoAsCapBlocks()
+        createNewGame(tetrominoType = TetrominoType.Z).copy(cap = cap, score = 105)
     }
 
-    Cap(game)
+    Screen(game)
 }
