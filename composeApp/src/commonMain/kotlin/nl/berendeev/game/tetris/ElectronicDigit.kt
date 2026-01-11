@@ -8,14 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-
-val segmentOnColor = Color(0xFFFFD700)
-val segmentOffColor = Color(0xFF555555)
-
 
 val digitSegments = mapOf(
     '0' to listOf(true, true, true, true, true, true, false),
@@ -38,14 +33,15 @@ fun SevenSegmentDigit(
     segmentHeight: Dp = 30.dp,
     segmentGap: Dp = 4.dp,
 ) {
-    Spacer(modifier = modifier
-        .width(segmentWidth*2.5f)
-        .height(segmentHeight * 3)
-        .drawWithCache {
-        onDrawBehind {
-            drawSevenSegment(digit, segmentWidth.toPx(), segmentHeight.toPx(), segmentGap.toPx())
-        }
-    }
+    Spacer(
+        modifier = modifier
+            .width(segmentWidth * 2.5f)
+            .height(segmentHeight * 3)
+            .drawWithCache {
+                onDrawBehind {
+                    drawSevenSegment(digit, segmentWidth.toPx(), segmentHeight.toPx(), segmentGap.toPx())
+                }
+            }
     )
 }
 
@@ -71,7 +67,7 @@ fun DrawScope.drawSevenSegment(digit: Char, w: Float, h: Float, gap: Float) {
 
     for (i in segments.indices) {
         drawRect(
-            color = if (segments[i]) segmentOnColor else segmentOffColor,
+            color = if (segments[i]) TetrisTheme.segmentOnColor else TetrisTheme.segmentOffColor,
             topLeft = positions[i].first,
             size = positions[i].second
         )
