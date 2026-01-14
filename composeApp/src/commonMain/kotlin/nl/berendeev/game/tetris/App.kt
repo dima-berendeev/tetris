@@ -68,24 +68,21 @@ fun Screen(game: Game, modifier: Modifier = Modifier) {
                 .background(TetrisTheme.EmptyCellColor)
         ) {
             Row(modifier = Modifier
-//                .align(Alignment.TopCenter)
                 .padding(50.dp)){
-                val stringScore = game.score.toString()
-                val digit2 = stringScore.getOrNull(2)?:'0'
+                val digit2 = (game.score / 100) % 10
 
                 SevenSegmentDigit(
                     digit = digit2,
                 )
-                val digit1 = stringScore.getOrNull(1)?:'0'
+                val digit1 = (game.score / 10) % 10
                 SevenSegmentDigit(
                     digit = digit1,
                 )
-                val digit0 = stringScore[0]
+                val digit0 = game.score % 10
                 SevenSegmentDigit(
                     digit = digit0,
                 )
             }
-
         }
     }
 }
