@@ -2,6 +2,7 @@ package nl.berendeev.game.tetris
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
 
 class LogicTest {
 
@@ -61,7 +62,7 @@ class LogicTest {
 
     @Test
     fun testRotateTetrominoInGame() {
-        val originalGame = Game(Cap.Empty, Orientation.Up, Posn(5, 5), TetrominoType.T, emptySet())
+        val originalGame = Game(Cap.Empty, Orientation.Up, Posn(5, 5), TetrominoType.T, emptySet(), 500.milliseconds, 0)
         val actualGame = rotateGameCw(originalGame)
         assertEquals(
             expected = Orientation.Right,
